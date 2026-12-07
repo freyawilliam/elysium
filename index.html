@@ -594,7 +594,10 @@ async function send() {
   
   try {
     const apiMessages = messages.map(m => ({ role: m.role, content: m.content }));
-    
+    // 缓存：给最后一条消息打上缓存标记，之前的历史下一轮按缓存价读取
+    const last = apiMessages[apiMessages.length - 1];
+    last.content = [{ type: 'text', text: last.content, cache_control: { type: 'ephemeral' } }];
+
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -606,7 +609,7 @@ async function send() {
       body: JSON.stringify({
         model: model,
         max_tokens: 4096,
-        system: SYSTEM_PROMPT,
+        system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
         messages: apiMessages
       })
     });
